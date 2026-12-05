@@ -1,0 +1,11 @@
+import main;
+
+print(main.gcd(48, 18));
+print(main.lcm(4, 6));
+print(main.is_prime(97));
+print(main.primes_below(30));
+print(main.factorize(360));
+print(main.divisors(28));
+print(main.phi(36));
+print(main.modpow(2, 10, 1000));
+print(main.modinv(3, 11));

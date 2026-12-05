@@ -1,0 +1,182 @@
+import math;
+
+def gcd(a, b) {
+    return math.gcd(a, b);
+}
+
+def lcm(a, b) {
+    return math.lcm(a, b);
+}
+
+def is_prime(n) {
+    if (n < 2) { return false; }
+    if (n < 4) { return true; }
+    if (n % 2 == 0) { return false; }
+    long d = 3;
+    while (d * d <= n) {
+        if (n % d == 0) { return false; }
+        d = d + 2;
+    }
+    return true;
+}
+
+def next_prime(n) {
+    long c = n + 1;
+    if (c < 2) { c = 2; }
+    while (!is_prime(c)) {
+        c = c + 1;
+    }
+    return c;
+}
+
+def primes_below(n) {
+    if (n < 2) { return []; }
+    list sieve = [];
+    long i = 0;
+    while (i < n) {
+        sieve.append(1);
+        i = i + 1;
+    }
+    sieve[int(0)] = 0;
+    if (n > 1) { sieve[int(1)] = 0; }
+    long p = 2;
+    while (p * p < n) {
+        if (sieve[int(p)] == 1) {
+            long m = p * p;
+            while (m < n) {
+                sieve[int(m)] = 0;
+                m = m + p;
+            }
+        }
+        p = p + 1;
+    }
+    list out = [];
+    i = 2;
+    while (i < n) {
+        if (sieve[int(i)] == 1) { out.append(i); }
+        i = i + 1;
+    }
+    return out;
+}
+
+def factorize(n) {
+    if (n < 2) {
+        raise ValueError("NumberTheory: factorize requires n >= 2");
+    }
+    list out = [];
+    long m = n;
+    long p = 2;
+    while (p * p <= m) {
+        if (m % p == 0) {
+            long e = 0;
+            while (m % p == 0) {
+                m = m // p;
+                e = e + 1;
+            }
+            out.append([p, e]);
+        }
+        if (p == 2) { p = 3; } else { p = p + 2; }
+    }
+    if (m > 1) {
+        out.append([m, 1]);
+    }
+    return out;
+}
+
+def divisors(n) {
+    if (n < 1) {
+        raise ValueError("NumberTheory: divisors requires n >= 1");
+    }
+    list out = [];
+    long d = 1;
+    while (d * d <= n) {
+        if (n % d == 0) {
+            out.append(d);
+            if (d * d != n) {
+                out.append(n // d);
+            }
+        }
+        d = d + 1;
+    }
+    long i = 1;
+    long k = len(out);
+    while (i < k) {
+        long key = out[int(i)];
+        long j = i - 1;
+        while (j >= 0 && out[int(j)] > key) {
+            out[int(j + 1)] = out[int(j)];
+            j = j - 1;
+        }
+        out[int(j + 1)] = key;
+        i = i + 1;
+    }
+    return out;
+}
+
+def num_divisors(n) {
+    list fs = factorize(n);
+    long c = 1;
+    for (pe in fs) {
+        c = c * (pe[1] + 1);
+    }
+    return c;
+}
+
+def phi(n) {
+    if (n < 1) {
+        raise ValueError("NumberTheory: phi requires n >= 1");
+    }
+    if (n == 1) { return 1; }
+    list fs = factorize(n);
+    long r = n;
+    for (pe in fs) {
+        long p = pe[0];
+        r = r // p * (p - 1);
+    }
+    return r;
+}
+
+def modpow(base, exp, mod) {
+    if (mod <= 0) {
+        raise ValueError("NumberTheory: modulus must be positive");
+    }
+    if (exp < 0) {
+        raise ValueError("NumberTheory: exponent must be non-negative");
+    }
+    long result = 1;
+    long b = base % mod;
+    if (b < 0) { b = b + mod; }
+    long e = exp;
+    while (e > 0) {
+        if ((e & 1) == 1) {
+            result = (result * b) % mod;
+        }
+        b = (b * b) % mod;
+        e = e >> 1;
+    }
+    return result;
+}
+
+def modinv(a, mod) {
+    if (mod <= 0) {
+        raise ValueError("NumberTheory: modulus must be positive");
+    }
+    long old_r = a % mod;
+    if (old_r < 0) { old_r = old_r + mod; }
+    long r = mod;
+    long old_s = 1;
+    long s = 0;
+    while (r != 0) {
+        long q = old_r // r;
+        long tr = old_r - q * r;
+        old_r = r;
+        r = tr;
+        long ts = old_s - q * s;
+        old_s = s;
+        s = ts;
+    }
+    if (old_r != 1) {
+        raise ValueError("NumberTheory: inverse does not exist");
+    }
+    return ((old_s % mod) + mod) % mod;
+}
